@@ -1,0 +1,37 @@
+name: Generate FTP Movie Playlist
+
+on:
+  workflow_dispatch:
+  workflow_call:
+  schedule:
+    - cron: '0 */20 * * *'
+
+permissions:
+  contents: write
+
+jobs:
+  update-movies:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Fetch and parse FTP M3U
+        run: python fetch_ftp_movies.py
+
+      - name: Commit and push updated movies.json
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add movies.json
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Auto-update movies.json from FTP M3U"
+            git push
+          fi
