@@ -16,7 +16,7 @@
       --border: rgba(255, 255, 255, 0.08);
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -30,7 +30,6 @@
       overflow-x: hidden;
     }
 
-    /* Top Navbar */
     .navbar {
       position: sticky;
       top: 0;
@@ -108,7 +107,6 @@
       border-color: var(--accent);
     }
 
-    /* Hero Banner */
     .hero {
       position: relative;
       padding: 44px 24px;
@@ -175,7 +173,6 @@
       margin-left: 6px;
     }
 
-    /* Grid Section */
     .section {
       padding: 24px;
       max-width: 1440px;
@@ -247,9 +244,22 @@
       position: absolute;
       top: 8px;
       right: 8px;
-      background: rgba(0, 0, 0, 0.75);
+      background: rgba(0, 0, 0, 0.78);
       color: #fff;
       font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .proto-tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: rgba(229, 9, 20, 0.85);
+      color: #fff;
+      font-size: 0.65rem;
       font-weight: 700;
       padding: 2px 6px;
       border-radius: 4px;
@@ -280,18 +290,16 @@
       margin-top: auto;
     }
 
-    /* Status / Empty */
     .status-box {
       text-align: center;
       padding: 48px 16px;
       color: var(--muted);
     }
 
-    /* Player Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.88);
+      background: rgba(0, 0, 0, 0.9);
       z-index: 100;
       display: none;
       align-items: center;
@@ -341,13 +349,31 @@
     }
 
     .video-wrap {
+      position: relative;
       background: #000;
       aspect-ratio: 16 / 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .video-wrap video {
       width: 100%;
       height: 100%;
+      display: block;
+    }
+
+    .http-notice {
+      display: none;
+      padding: 20px;
+      text-align: center;
+      max-width: 540px;
+      color: #ffd4d6;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .http-notice.show {
       display: block;
     }
 
@@ -358,12 +384,30 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
+      align-items: center;
       gap: 8px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn-copy {
+      background: #242433;
+      color: #fff;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      cursor: pointer;
     }
 
     .modal-foot a {
       color: #ff6b72;
       text-decoration: none;
+      font-weight: 600;
     }
   </style>
 </head>
@@ -392,8 +436,8 @@
   <section class="hero">
     <div class="hero-inner">
       <span class="hero-badge">JSON AUTO SYNC</span>
-      <h1 id="heroTitle">সব মুভি এক জায়গায়</h1>
-      <p id="heroDesc">movies.json থেকে স্বয়ংক্রিয়ভাবে লোড হওয়া মুভি কালেকশন। ক্যাটাগরি বা সার্চ ব্যবহার করে পছন্দের মুভি প্লে করুন।</p>
+      <h1 id="heroTitle">সব মুভি এক জায়গায়</h1>
+      <p id="heroDesc">movies.json থেকে স্বয়ংক্রিয়ভাবে লোড হওয়া মুভি কালেকশন। ক্যাটাগরি বা সার্চ ব্যবহার করে পছন্দের মুভি দেখুন।</p>
       <div class="hero-actions">
         <button class="btn-play" id="featuredPlayBtn">▶ প্রথম মুভি প্লে করুন</button>
         <span class="stats-text" id="statsText">লোড হচ্ছে...</span>
@@ -413,20 +457,35 @@
   <div class="modal-backdrop" id="playerModal">
     <div class="modal-box">
       <div class="modal-top">
-        <div class="modal-title" id="modalTitle">প্লেয়ার</div>
+        <div class="modal-title" id="modalTitle">প্লেয়ার</div>
         <button class="btn-close" id="closeModalBtn">✕ বন্ধ করুন</button>
       </div>
       <div class="video-wrap">
         <video id="videoPlayer" controls playsinline preload="metadata"></video>
+        <div class="http-notice" id="httpNotice">
+          এই লিংকটি <strong>HTTP</strong> প্রোটোকলে আছে, যা HTTPS পেজে সরাসরি ব্রাউজারে ব্লক হতে পারে।<br />
+          নিচের <strong>সরাসরি লিংক খুলুন</strong> বা <strong>লিংক কপি</strong> ব্যবহার করে প্লে করুন (অথবা Worker প্রক্সি URL সেট করুন)।
+        </div>
       </div>
       <div class="modal-foot">
         <span id="modalInfo"></span>
-        <a id="directLink" href="#" target="_blank" rel="noopener noreferrer">সরাসরি লিংক খুলুন ↗</a>
+        <div class="modal-actions">
+          <button class="btn-copy" id="copyLinkBtn">লিংক কপি</button>
+          <a id="directLink" href="#" target="_blank" rel="noopener noreferrer">সরাসরি লিংক খুলুন ↗</a>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
+    const JSON_SOURCES = [
+      "./movies.json",
+      "https://raw.githubusercontent.com/boddj24-glitch/pb.movei/refs/heads/main/movies.json"
+    ];
+
+    // ঐচ্ছিক: আপনার Cloudflare Worker প্রক্সি URL থাকলে নিচে বসিয়ে দিন (যেমন "https://proxy.example.workers.dev")
+    const PROXY_BASE = "";
+
     const FALLBACK_POSTER =
       "data:image/svg+xml;utf8," +
       encodeURIComponent(
@@ -439,6 +498,7 @@
     let allMovies = [];
     let activeCategory = "সব মুভি";
     let searchQuery = "";
+    let currentRawUrl = "";
 
     const movieGrid = document.getElementById("movieGrid");
     const statusBox = document.getElementById("statusBox");
@@ -450,15 +510,33 @@
 
     const playerModal = document.getElementById("playerModal");
     const videoPlayer = document.getElementById("videoPlayer");
+    const httpNotice = document.getElementById("httpNotice");
     const modalTitle = document.getElementById("modalTitle");
     const modalInfo = document.getElementById("modalInfo");
     const directLink = document.getElementById("directLink");
+    const copyLinkBtn = document.getElementById("copyLinkBtn");
     const closeModalBtn = document.getElementById("closeModalBtn");
+
+    function isHttpUrl(url) {
+      return /^http:\/\//i.test(url || "");
+    }
+
+    function resolveMediaUrl(url, isVideo = false) {
+      if (!url) return "";
+      const cleanProxy = PROXY_BASE.trim().replace(/\/+$/, "");
+      if (isHttpUrl(url) && cleanProxy) {
+        return `${cleanProxy}/?url=${encodeURIComponent(url)}`;
+      }
+      if (window.location.protocol === "https:" && isHttpUrl(url)) {
+        return isVideo ? "" : FALLBACK_POSTER;
+      }
+      return url;
+    }
 
     function normalizeMovie(item, index) {
       const title = item.title || item.name || `Movie ${index + 1}`;
-      const streamUrl = item.stream_url || item.url || item.link || "";
-      const poster = item.poster || item.tvg_logo || item.logo || FALLBACK_POSTER;
+      const streamUrl = (item.stream_url || item.url || item.link || "").trim();
+      const posterRaw = (item.poster || item.tvg_logo || item.logo || "").trim();
       const category = item.category || "সব মুভি";
       const group = item.group || item.source || "";
       const format =
@@ -468,12 +546,30 @@
       return {
         id: item.id ?? index + 1,
         title,
-        poster,
+        posterRaw,
+        poster: resolveMediaUrl(posterRaw, false) || FALLBACK_POSTER,
         category,
         group,
         format,
         stream_url: streamUrl,
+        isHttp: isHttpUrl(streamUrl),
       };
+    }
+
+    async function fetchFirstAvailableJson() {
+      let lastError = null;
+      for (const baseUrl of JSON_SOURCES) {
+        const sep = baseUrl.includes("?") ? "&" : "?";
+        const url = `${baseUrl}${sep}t=${Date.now()}`;
+        try {
+          const res = await fetch(url, { cache: "no-store" });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return await res.json();
+        } catch (err) {
+          lastError = err;
+        }
+      }
+      throw lastError || new Error("JSON fetch failed");
     }
 
     async function loadMoviesFromJson() {
@@ -481,9 +577,7 @@
       statusBox.textContent = "movies.json থেকে মুভি কল করা হচ্ছে...";
 
       try {
-        const res = await fetch("./movies.json?t=" + Date.now(), { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
+        const data = await fetchFirstAvailableJson();
 
         const rawList = Array.isArray(data)
           ? data
@@ -497,13 +591,15 @@
           .map(normalizeMovie)
           .filter((m) => m.stream_url);
 
+        const httpCount = allMovies.filter((m) => m.isHttp).length;
         const updatedAt = data.updated_at ? ` • আপডেট: ${data.updated_at}` : "";
-        statsText.textContent = `মোট মুভি: ${allMovies.length}${updatedAt}`;
+        const httpNote = httpCount > 0 ? ` • HTTP: ${httpCount}` : "";
+        statsText.textContent = `মোট মুভি: ${allMovies.length}${httpNote}${updatedAt}`;
 
         renderMovies();
       } catch (err) {
-        statusBox.textContent = `movies.json লোড করা যায়নি (${err.message})। রিপোজিটরিতে movies.json আছে কি না চেক করুন।`;
-        statsText.textContent = "০টি মুভি লোড হয়েছে";
+        statusBox.textContent = `movies.json লোড করা যায়নি (${err.message})।`;
+        statsText.textContent = "০টি মুভি লোড হয়েছে";
       }
     }
 
@@ -531,7 +627,7 @@
 
       if (list.length === 0) {
         statusBox.style.display = "block";
-        statusBox.textContent = "এই ক্যাটাগরি বা সার্চে কোনো মুভি পাওয়া যায়নি।";
+        statusBox.textContent = "এই ক্যাটাগরি বা সার্চে কোনো মুভি পাওয়া যায়নি।";
         return;
       }
 
@@ -557,6 +653,13 @@
         };
 
         posterWrap.appendChild(img);
+
+        if (movie.isHttp) {
+          const protoBadge = document.createElement("span");
+          protoBadge.className = "proto-tag";
+          protoBadge.textContent = "HTTP";
+          posterWrap.appendChild(protoBadge);
+        }
 
         if (movie.format) {
           const badge = document.createElement("span");
@@ -589,22 +692,46 @@
 
     function openPlayer(movie) {
       if (!movie || !movie.stream_url) return;
+      currentRawUrl = movie.stream_url;
       modalTitle.textContent = movie.title;
-      modalInfo.textContent = `ফরম্যাট: ${movie.format || "video"} | ক্যাটাগরি: ${movie.category}`;
+      modalInfo.textContent = `${movie.isHttp ? "HTTP" : "HTTPS"} • ${movie.format || "video"} • ${movie.category}`;
       directLink.href = movie.stream_url;
+      copyLinkBtn.textContent = "লিংক কপি";
 
+      const playableUrl = resolveMediaUrl(movie.stream_url, true);
       videoPlayer.pause();
-      videoPlayer.src = movie.stream_url;
+
+      if (!playableUrl) {
+        videoPlayer.style.display = "none";
+        videoPlayer.removeAttribute("src");
+        httpNotice.classList.add("show");
+      } else {
+        httpNotice.classList.remove("show");
+        videoPlayer.style.display = "block";
+        videoPlayer.src = playableUrl;
+        videoPlayer.play().catch(() => {});
+      }
+
       playerModal.classList.add("open");
-      videoPlayer.play().catch(() => {});
     }
 
     function closePlayer() {
       videoPlayer.pause();
       videoPlayer.removeAttribute("src");
       videoPlayer.load();
+      httpNotice.classList.remove("show");
       playerModal.classList.remove("open");
     }
+
+    copyLinkBtn.addEventListener("click", async () => {
+      if (!currentRawUrl) return;
+      try {
+        await navigator.clipboard.writeText(currentRawUrl);
+        copyLinkBtn.textContent = "কপি হয়েছে ✓";
+      } catch {
+        copyLinkBtn.textContent = "কপি ব্যর্থ";
+      }
+    });
 
     categoryPills.addEventListener("click", (e) => {
       const btn = e.target.closest(".pill");
