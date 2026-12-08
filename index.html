@@ -11,6 +11,7 @@
       --card: #1b1b26;
       --accent: #e50914;
       --accent-hover: #f6121d;
+      --vlc: #ff8800;
       --text: #ffffff;
       --muted: #a3a3b2;
       --border: rgba(255, 255, 255, 0.08);
@@ -367,14 +368,41 @@
       display: none;
       padding: 20px;
       text-align: center;
-      max-width: 540px;
+      max-width: 560px;
       color: #ffd4d6;
       font-size: 0.9rem;
-      line-height: 1.5;
+      line-height: 1.55;
     }
 
     .http-notice.show {
       display: block;
+    }
+
+    .vlc-panel-btns {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-vlc {
+      background: var(--vlc);
+      color: #111;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-vlc:hover {
+      filter: brightness(1.08);
     }
 
     .modal-foot {
@@ -390,7 +418,8 @@
 
     .modal-actions {
       display: flex;
-      gap: 12px;
+      flex-wrap: wrap;
+      gap: 10px;
       align-items: center;
     }
 
@@ -398,13 +427,13 @@
       background: #242433;
       color: #fff;
       border: 1px solid var(--border);
-      padding: 4px 10px;
+      padding: 5px 10px;
       border-radius: 4px;
       font-size: 0.78rem;
       cursor: pointer;
     }
 
-    .modal-foot a {
+    .modal-foot a.direct-a {
       color: #ff6b72;
       text-decoration: none;
       font-weight: 600;
@@ -437,7 +466,7 @@
     <div class="hero-inner">
       <span class="hero-badge">JSON AUTO SYNC</span>
       <h1 id="heroTitle">সব মুভি এক জায়গায়</h1>
-      <p id="heroDesc">movies.json থেকে স্বয়ংক্রিয়ভাবে লোড হওয়া মুভি কালেকশন। ক্যাটাগরি বা সার্চ ব্যবহার করে পছন্দের মুভি দেখুন।</p>
+      <p id="heroDesc">movies.json থেকে স্বয়ংক্রিয়ভাবে লোড হওয়া মুভি কালেকশন। HTTP/.mkv লিংকগুলো VLC দিয়ে চালাতে পারেন।</p>
       <div class="hero-actions">
         <button class="btn-play" id="featuredPlayBtn">▶ প্রথম মুভি প্লে করুন</button>
         <span class="stats-text" id="statsText">লোড হচ্ছে...</span>
@@ -463,15 +492,19 @@
       <div class="video-wrap">
         <video id="videoPlayer" controls playsinline preload="metadata"></video>
         <div class="http-notice" id="httpNotice">
-          এই লিংকটি <strong>HTTP</strong> প্রোটোকলে আছে, যা HTTPS পেজে সরাসরি ব্রাউজারে ব্লক হতে পারে।<br />
-          নিচের <strong>সরাসরি লিংক খুলুন</strong> বা <strong>লিংক কপি</strong> ব্যবহার করে প্লে করুন (অথবা Worker প্রক্সি URL সেট করুন)।
+          ব্রাউজারের সরাসরি প্লেয়ারে এই লিংকটি (<strong>HTTP / MKV</strong>) ব্লক হতে পারে।<br />
+          পিসিতে VLC থাকলে <strong>Open in VLC</strong> চাপুন, অথবা <strong>লিংক কপি / M3U ডাউনলোড</strong> করে VLC-তে পেস্ট করে চালান।
+          <div class="vlc-panel-btns">
+            <a class="btn-vlc" id="vlcProtocolBtn" href="#">▶ Open in VLC (vlc://)</a>
+            <button class="btn-copy" id="downloadM3uBtn">⬇ .m3u ডাউনলোড</button>
+          </div>
         </div>
       </div>
       <div class="modal-foot">
         <span id="modalInfo"></span>
         <div class="modal-actions">
           <button class="btn-copy" id="copyLinkBtn">লিংক কপি</button>
-          <a id="directLink" href="#" target="_blank" rel="noopener noreferrer">সরাসরি লিংক খুলুন ↗</a>
+          <a class="direct-a" id="directLink" href="#" target="_blank" rel="noopener noreferrer">সরাসরি লিংক খুলুন ↗</a>
         </div>
       </div>
     </div>
@@ -483,7 +516,6 @@
       "https://raw.githubusercontent.com/boddj24-glitch/pb.movei/refs/heads/main/movies.json"
     ];
 
-    // ঐচ্ছিক: আপনার Cloudflare Worker প্রক্সি URL থাকলে নিচে বসিয়ে দিন (যেমন "https://proxy.example.workers.dev")
     const PROXY_BASE = "";
 
     const FALLBACK_POSTER =
@@ -498,7 +530,7 @@
     let allMovies = [];
     let activeCategory = "সব মুভি";
     let searchQuery = "";
-    let currentRawUrl = "";
+    let currentMovie = null;
 
     const movieGrid = document.getElementById("movieGrid");
     const statusBox = document.getElementById("statusBox");
@@ -511,6 +543,8 @@
     const playerModal = document.getElementById("playerModal");
     const videoPlayer = document.getElementById("videoPlayer");
     const httpNotice = document.getElementById("httpNotice");
+    const vlcProtocolBtn = document.getElementById("vlcProtocolBtn");
+    const downloadM3uBtn = document.getElementById("downloadM3uBtn");
     const modalTitle = document.getElementById("modalTitle");
     const modalInfo = document.getElementById("modalInfo");
     const directLink = document.getElementById("directLink");
@@ -519,6 +553,10 @@
 
     function isHttpUrl(url) {
       return /^http:\/\//i.test(url || "");
+    }
+
+    function isMkv(url, fmt) {
+      return (fmt || "").toLowerCase() === "mkv" || /\.mkv(\?|$)/i.test(url || "");
     }
 
     function resolveMediaUrl(url, isVideo = false) {
@@ -692,16 +730,18 @@
 
     function openPlayer(movie) {
       if (!movie || !movie.stream_url) return;
-      currentRawUrl = movie.stream_url;
+      currentMovie = movie;
       modalTitle.textContent = movie.title;
       modalInfo.textContent = `${movie.isHttp ? "HTTP" : "HTTPS"} • ${movie.format || "video"} • ${movie.category}`;
       directLink.href = movie.stream_url;
+      vlcProtocolBtn.href = `vlc://${movie.stream_url}`;
       copyLinkBtn.textContent = "লিংক কপি";
 
       const playableUrl = resolveMediaUrl(movie.stream_url, true);
+      const mkvFile = isMkv(movie.stream_url, movie.format);
       videoPlayer.pause();
 
-      if (!playableUrl) {
+      if (!playableUrl || mkvFile) {
         videoPlayer.style.display = "none";
         videoPlayer.removeAttribute("src");
         httpNotice.classList.add("show");
@@ -721,16 +761,32 @@
       videoPlayer.load();
       httpNotice.classList.remove("show");
       playerModal.classList.remove("open");
+      currentMovie = null;
     }
 
     copyLinkBtn.addEventListener("click", async () => {
-      if (!currentRawUrl) return;
+      if (!currentMovie || !currentMovie.stream_url) return;
       try {
-        await navigator.clipboard.writeText(currentRawUrl);
+        await navigator.clipboard.writeText(currentMovie.stream_url);
         copyLinkBtn.textContent = "কপি হয়েছে ✓";
       } catch {
         copyLinkBtn.textContent = "কপি ব্যর্থ";
       }
+    });
+
+    downloadM3uBtn.addEventListener("click", () => {
+      if (!currentMovie || !currentMovie.stream_url) return;
+      const safeName = currentMovie.title.replace(/[^a-z0-9_\-]+/gi, "_") || "movie";
+      const m3uContent = `#EXTM3U\n#EXTINF:-1,${currentMovie.title}\n${currentMovie.stream_url}\n`;
+      const blob = new Blob([m3uContent], { type: "audio/x-mpegurl;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${safeName}.m3u`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
     });
 
     categoryPills.addEventListener("click", (e) => {
