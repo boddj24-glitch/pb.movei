@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PBFILIX.MOVEI — Netflix Style</title>
+  <style>
+    :root {
+      --bg: #0b0b0f;
+      --surface: #14141c;
+      --card: #1b1b26;
+      --accent: #e50914;
+      --accent-hover: #f6121d;
+      --text: #ffffff;
+      --muted: #a3a3b2;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Top Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 24px;
+      background: linear-gradient(180deg, rgba(11, 11, 15, 0.96) 0%, rgba(11, 11, 15, 0.78) 100%);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--accent);
+      text-transform: uppercase;
+      text-decoration: none;
+    }
+
+    .nav-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .search-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      min-width: 200px;
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: var(--accent);
+    }
+
+    .cat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .pill:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Hero Banner */
+    .hero {
+      position: relative;
+      padding: 44px 24px;
+      background:
+        radial-gradient(circle at top right, rgba(229, 9, 20, 0.22), transparent 50%),
+        linear-gradient(90deg, rgba(11, 11, 15, 0.95) 20%, rgba(11, 11, 15, 0.55) 100%),
+        var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-inner {
+      max-width: 720px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(229, 9, 20, 0.18);
+      color: #ff5b63;
+      border: 1px solid rgba(229, 9, 20, 0.4);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.6rem, 3.5vw, 2.5rem);
+      margin-bottom: 10px;
+      line-height: 1.2;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 18px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn-play {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-play:hover {
+      background: var(--accent-hover);
+    }
+
+    .stats-text {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-left: 6px;
+    }
+
+    /* Grid Section */
+    .section {
+      padding: 24px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .movie-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 520px) {
+      .movie-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+      .navbar {
+        padding: 12px 14px;
+      }
+      .section {
+        padding: 16px 14px;
+      }
+    }
+
+    .movie-card {
+      background: var(--card);
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .movie-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .poster-wrap {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      background: #101016;
+      overflow: hidden;
+    }
+
+    .poster-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .fmt-tag {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(0, 0, 0, 0.75);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .card-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .movie-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .movie-meta {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: auto;
+    }
+
+    /* Status / Empty */
+    .status-box {
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--muted);
+    }
+
+    /* Player Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 920px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: #0f0f15;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .btn-close {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .video-wrap {
+      background: #000;
+      aspect-ratio: 16 / 9;
+    }
+
+    .video-wrap video {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .modal-foot {
+      padding: 10px 16px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .modal-foot a {
+      color: #ff6b72;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <a href="#" class="brand" id="resetHome">PBFILIX.MOVEI</a>
+
+    <div class="nav-controls">
+      <input
+        type="search"
+        id="searchInput"
+        class="search-box"
+        placeholder="মুভি খুঁজুন..."
+        autocomplete="off"
+      />
+      <div class="cat-pills" id="categoryPills">
+        <button class="pill active" data-cat="সব মুভি">সব মুভি</button>
+        <button class="pill" data-cat="বাংলা">বাংলা</button>
+        <button class="pill" data-cat="হিন্দি">হিন্দি</button>
+        <button class="pill" data-cat="কার্টুন">কার্টুন</button>
+        <button class="pill" data-cat="ইংলিশ">ইংলিশ</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <span class="hero-badge">JSON AUTO SYNC</span>
+      <h1 id="heroTitle">সব মুভি এক জায়গায়</h1>
+      <p id="heroDesc">movies.json থেকে স্বয়ংক্রিয়ভাবে লোড হওয়া মুভি কালেকশন। ক্যাটাগরি বা সার্চ ব্যবহার করে পছন্দের মুভি প্লে করুন।</p>
+      <div class="hero-actions">
+        <button class="btn-play" id="featuredPlayBtn">▶ প্রথম মুভি প্লে করুন</button>
+        <span class="stats-text" id="statsText">লোড হচ্ছে...</span>
+      </div>
+    </div>
+  </section>
+
+  <main class="section">
+    <div class="section-header">
+      <h2 class="section-title" id="sectionHeading">সব মুভি</h2>
+    </div>
+
+    <div class="movie-grid" id="movieGrid"></div>
+    <div class="status-box" id="statusBox">movies.json লোড করা হচ্ছে...</div>
+  </main>
+
+  <div class="modal-backdrop" id="playerModal">
+    <div class="modal-box">
+      <div class="modal-top">
+        <div class="modal-title" id="modalTitle">প্লেয়ার</div>
+        <button class="btn-close" id="closeModalBtn">✕ বন্ধ করুন</button>
+      </div>
+      <div class="video-wrap">
+        <video id="videoPlayer" controls playsinline preload="metadata"></video>
+      </div>
+      <div class="modal-foot">
+        <span id="modalInfo"></span>
+        <a id="directLink" href="#" target="_blank" rel="noopener noreferrer">সরাসরি লিংক খুলুন ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FALLBACK_POSTER =
+      "data:image/svg+xml;utf8," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450">
+          <rect width="300" height="450" fill="#181822"/>
+          <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#77778a" font-family="sans-serif" font-size="18">No Poster</text>
+        </svg>`
+      );
+
+    let allMovies = [];
+    let activeCategory = "সব মুভি";
+    let searchQuery = "";
+
+    const movieGrid = document.getElementById("movieGrid");
+    const statusBox = document.getElementById("statusBox");
+    const statsText = document.getElementById("statsText");
+    const sectionHeading = document.getElementById("sectionHeading");
+    const searchInput = document.getElementById("searchInput");
+    const categoryPills = document.getElementById("categoryPills");
+    const featuredPlayBtn = document.getElementById("featuredPlayBtn");
+
+    const playerModal = document.getElementById("playerModal");
+    const videoPlayer = document.getElementById("videoPlayer");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalInfo = document.getElementById("modalInfo");
+    const directLink = document.getElementById("directLink");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+
+    function normalizeMovie(item, index) {
+      const title = item.title || item.name || `Movie ${index + 1}`;
+      const streamUrl = item.stream_url || item.url || item.link || "";
+      const poster = item.poster || item.tvg_logo || item.logo || FALLBACK_POSTER;
+      const category = item.category || "সব মুভি";
+      const group = item.group || item.source || "";
+      const format =
+        item.format ||
+        (streamUrl.split("?")[0].split(".").pop() || "").toLowerCase();
+
+      return {
+        id: item.id ?? index + 1,
+        title,
+        poster,
+        category,
+        group,
+        format,
+        stream_url: streamUrl,
+      };
+    }
+
+    async function loadMoviesFromJson() {
+      statusBox.style.display = "block";
+      statusBox.textContent = "movies.json থেকে মুভি কল করা হচ্ছে...";
+
+      try {
+        const res = await fetch("./movies.json?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        const rawList = Array.isArray(data)
+          ? data
+          : Array.isArray(data.movies)
+          ? data.movies
+          : Array.isArray(data.items)
+          ? data.items
+          : [];
+
+        allMovies = rawList
+          .map(normalizeMovie)
+          .filter((m) => m.stream_url);
+
+        const updatedAt = data.updated_at ? ` • আপডেট: ${data.updated_at}` : "";
+        statsText.textContent = `মোট মুভি: ${allMovies.length}${updatedAt}`;
+
+        renderMovies();
+      } catch (err) {
+        statusBox.textContent = `movies.json লোড করা যায়নি (${err.message})। রিপোজিটরিতে movies.json আছে কি না চেক করুন।`;
+        statsText.textContent = "০টি মুভি লোড হয়েছে";
+      }
+    }
+
+    function getFilteredMovies() {
+      return allMovies.filter((m) => {
+        const matchesCat =
+          activeCategory === "সব মুভি" || m.category === activeCategory;
+        const q = searchQuery.trim().toLowerCase();
+        const matchesSearch =
+          !q ||
+          m.title.toLowerCase().includes(q) ||
+          m.group.toLowerCase().includes(q);
+        return matchesCat && matchesSearch;
+      });
+    }
+
+    function renderMovies() {
+      const list = getFilteredMovies();
+      sectionHeading.textContent =
+        searchQuery.trim()
+          ? `"${searchQuery.trim()}" এর ফলাফল (${list.length})`
+          : `${activeCategory} (${list.length})`;
+
+      movieGrid.innerHTML = "";
+
+      if (list.length === 0) {
+        statusBox.style.display = "block";
+        statusBox.textContent = "এই ক্যাটাগরি বা সার্চে কোনো মুভি পাওয়া যায়নি।";
+        return;
+      }
+
+      statusBox.style.display = "none";
+
+      const fragment = document.createDocumentFragment();
+      list.forEach((movie) => {
+        const card = document.createElement("div");
+        card.className = "movie-card";
+        card.addEventListener("click", () => openPlayer(movie));
+
+        const posterWrap = document.createElement("div");
+        posterWrap.className = "poster-wrap";
+
+        const img = document.createElement("img");
+        img.src = movie.poster || FALLBACK_POSTER;
+        img.alt = movie.title;
+        img.loading = "lazy";
+        img.referrerPolicy = "no-referrer";
+        img.onerror = () => {
+          img.onerror = null;
+          img.src = FALLBACK_POSTER;
+        };
+
+        posterWrap.appendChild(img);
+
+        if (movie.format) {
+          const badge = document.createElement("span");
+          badge.className = "fmt-tag";
+          badge.textContent = movie.format;
+          posterWrap.appendChild(badge);
+        }
+
+        const body = document.createElement("div");
+        body.className = "card-body";
+
+        const titleEl = document.createElement("div");
+        titleEl.className = "movie-title";
+        titleEl.textContent = movie.title;
+
+        const metaEl = document.createElement("div");
+        metaEl.className = "movie-meta";
+        metaEl.textContent = movie.category + (movie.group ? ` • ${movie.group}` : "");
+
+        body.appendChild(titleEl);
+        body.appendChild(metaEl);
+
+        card.appendChild(posterWrap);
+        card.appendChild(body);
+        fragment.appendChild(card);
+      });
+
+      movieGrid.appendChild(fragment);
+    }
+
+    function openPlayer(movie) {
+      if (!movie || !movie.stream_url) return;
+      modalTitle.textContent = movie.title;
+      modalInfo.textContent = `ফরম্যাট: ${movie.format || "video"} | ক্যাটাগরি: ${movie.category}`;
+      directLink.href = movie.stream_url;
+
+      videoPlayer.pause();
+      videoPlayer.src = movie.stream_url;
+      playerModal.classList.add("open");
+      videoPlayer.play().catch(() => {});
+    }
+
+    function closePlayer() {
+      videoPlayer.pause();
+      videoPlayer.removeAttribute("src");
+      videoPlayer.load();
+      playerModal.classList.remove("open");
+    }
+
+    categoryPills.addEventListener("click", (e) => {
+      const btn = e.target.closest(".pill");
+      if (!btn) return;
+      activeCategory = btn.dataset.cat;
+      categoryPills.querySelectorAll(".pill").forEach((p) => {
+        p.classList.toggle("active", p === btn);
+      });
+      renderMovies();
+    });
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderMovies();
+    });
+
+    featuredPlayBtn.addEventListener("click", () => {
+      const list = getFilteredMovies();
+      if (list.length > 0) openPlayer(list[0]);
+    });
+
+    document.getElementById("resetHome").addEventListener("click", (e) => {
+      e.preventDefault();
+      activeCategory = "সব মুভি";
+      searchQuery = "";
+      searchInput.value = "";
+      categoryPills.querySelectorAll(".pill").forEach((p) => {
+        p.classList.toggle("active", p.dataset.cat === "সব মুভি");
+      });
+      renderMovies();
+    });
+
+    closeModalBtn.addEventListener("click", closePlayer);
+    playerModal.addEventListener("click", (e) => {
+      if (e.target === playerModal) closePlayer();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && playerModal.classList.contains("open")) {
+        closePlayer();
+      }
+    });
+
+    loadMoviesFromJson();
+  </script>
+</body>
+</html>
